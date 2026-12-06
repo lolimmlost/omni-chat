@@ -53,6 +53,14 @@ app.use('/admin/analytics', express.static(path.join(__dirname, '..', 'admin', '
 app.use('/admin', express.static(path.join(__dirname, '..', 'admin', 'dashboard')));
 app.use('/widget', express.static(path.join(__dirname, '..', 'widget')));
 
+// Legal pages
+app.get('/legal/privacy', (req, res) => {
+  res.sendFile(path.join(__dirname, '..', 'legal', 'privacy-policy.html'));
+});
+app.get('/legal/terms', (req, res) => {
+  res.sendFile(path.join(__dirname, '..', 'legal', 'terms-of-use.html'));
+});
+
 // Root -> serve dashboard directly
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, '..', 'admin', 'dashboard', 'index.html'));
