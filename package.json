@@ -23,5 +23,8 @@
     "resend": "^6.9.4",
     "socket.io": "^4.7.2",
     "socket.io-client": "^4.8.1"
+  },
+  "overrides": {
+    "ws": "^8.23.1"
   }
 }
