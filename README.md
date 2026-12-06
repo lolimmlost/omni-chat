@@ -78,7 +78,7 @@ PORT=3100
 ADMIN_TOKEN=your-secret-token
 ALLOWED_ORIGINS=https://yoursite.com,https://another.com
 OLLAMA_URL=http://localhost:11434
-OLLAMA_MODEL=llama3.2
+OLLAMA_MODEL=qwen3:4b-instruct
 
 # Optional webhooks
 WEBHOOK_URL=https://hooks.slack.com/services/...
