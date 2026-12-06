@@ -65,6 +65,10 @@ const suggestedReplies = document.getElementById('suggested-replies');
 const suggestedList = document.getElementById('suggested-list');
 const refreshSuggestionsBtn = document.getElementById('refresh-suggestions-btn');
 
+// Forms only group fields; Enter/click handlers below do the work.
+document.getElementById('auth-form').addEventListener('submit', (e) => e.preventDefault());
+document.getElementById('input-area').addEventListener('submit', (e) => e.preventDefault());
+
 // Auth
 authBtn.addEventListener('click', authenticate);
 tokenInput.addEventListener('keypress', (e) => {
@@ -198,7 +202,7 @@ function renderSessionList() {
     return `
       <li class="session-item ${activeClass} ${needsResponseClass}" data-id="${s.id}">
         <div class="meta">
-          <span class="site-badge">${s.siteId}</span>
+          <span class="site-badge">${escapeHtml(s.siteId)}</span>
           <span class="status ${s.status}">${formatStatus(s.status)}</span>
           <span class="session-timer ${timerClass}">${formatTimeSince(lastActivity)}</span>
         </div>
@@ -241,6 +245,7 @@ socket.on('admin:session-joined', (data) => {
   const lastMsg = session.messages[session.messages.length - 1];
   sessions[session.id] = {
     ...session,
+    lastMessage: lastMsg || null,
     lastActivity: lastMsg?.timestamp || session.createdAt,
     needsResponse: lastMsg?.role === 'visitor',
     visitorInfo: session.visitorInfo || {}
@@ -248,8 +253,11 @@ socket.on('admin:session-joined', (data) => {
 
   noSession.classList.add('hidden');
   chatView.classList.remove('hidden');
+  app.classList.add('in-chat');
   visitorInfoPanel.classList.add('hidden');
   sessionMetaPanel.classList.add('hidden');
+  visitorInfoBtn.setAttribute('aria-expanded', 'false');
+  sessionMetaBtn.setAttribute('aria-expanded', 'false');
   hideSuggestions();
 
   chatSite.textContent = session.siteId;
@@ -461,10 +469,14 @@ function createMessageHTML(msg) {
   `;
 }
 
+// Escapes for both text and attribute values (title="…", data-*="…").
 function escapeHtml(text) {
-  const div = document.createElement('div');
-  div.textContent = text;
-  return div.innerHTML;
+  return String(text ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 function updateStatusBadge(status) {
@@ -483,7 +495,7 @@ function displayFeedback(rating, comment) {
     const stars = '★'.repeat(rating) + '☆'.repeat(5 - rating);
     feedbackEl.innerHTML = `
       <div class="feedback-rating">${stars} <span class="rating-number">(${rating}/5)</span></div>
-      ${comment ? `<div class="feedback-comment">"${escapeHTML(comment)}"</div>` : ''}
+      ${comment ? `<div class="feedback-comment">"${escapeHtml(comment)}"</div>` : ''}
     `;
     feedbackEl.classList.remove('hidden');
   }
@@ -534,12 +546,19 @@ document.querySelectorAll('.quick-btn').forEach(btn => {
 
 // Visitor info toggle
 visitorInfoBtn.addEventListener('click', () => {
-  visitorInfoPanel.classList.toggle('hidden');
+  const open = visitorInfoPanel.classList.toggle('hidden') === false;
+  visitorInfoBtn.setAttribute('aria-expanded', String(open));
 });
 
 // Session meta (notes/tags) panel
 sessionMetaBtn.addEventListener('click', () => {
-  sessionMetaPanel.classList.toggle('hidden');
+  const open = sessionMetaPanel.classList.toggle('hidden') === false;
+  sessionMetaBtn.setAttribute('aria-expanded', String(open));
+});
+
+// Phones: back from a conversation to the list (the session stays open)
+document.getElementById('back-btn').addEventListener('click', () => {
+  app.classList.remove('in-chat');
 });
 
 sessionNotes.addEventListener('input', () => {
@@ -573,7 +592,7 @@ function removeTag(tag) {
 function renderTags() {
   sessionTagsEl.innerHTML = currentSessionTags.map(tag => {
     const tagClass = ['vip', 'bug', 'sales', 'support'].includes(tag) ? tag : '';
-    return `<span class="tag ${tagClass}">${escapeHTML(tag)}<button class="tag-remove" data-tag="${escapeHTML(tag)}">&times;</button></span>`;
+    return `<span class="tag ${tagClass}">${escapeHtml(tag)}<button class="tag-remove" data-tag="${escapeHtml(tag)}">&times;</button></span>`;
   }).join('');
 
   sessionTagsEl.querySelectorAll('.tag-remove').forEach(btn => {
@@ -631,7 +650,7 @@ function fetchSuggestions() {
 
 function renderSuggestions(replies) {
   suggestedList.innerHTML = replies.map(reply =>
-    `<button class="suggested-btn" title="${escapeHtml(reply)}">${escapeHtml(reply)}</button>`
+    `<button type="button" class="suggested-btn chip" title="${escapeHtml(reply)}">${escapeHtml(reply)}</button>`
   ).join('');
 
   suggestedList.querySelectorAll('.suggested-btn').forEach(btn => {
@@ -658,19 +677,27 @@ const cannedListEl = document.getElementById('canned-list');
 
 let cannedResponses = [];
 
-cannedBtn.addEventListener('click', () => {
+function openCannedModal() {
   cannedModal.classList.remove('hidden');
   loadCannedResponses();
-});
+  cannedTextInput.focus();
+}
 
-cannedModalClose.addEventListener('click', () => {
+function closeCannedModal() {
+  if (cannedModal.classList.contains('hidden')) return;
   cannedModal.classList.add('hidden');
-});
+  cannedBtn.focus();
+}
+
+cannedBtn.addEventListener('click', openCannedModal);
+cannedModalClose.addEventListener('click', closeCannedModal);
 
 cannedModal.addEventListener('click', (e) => {
-  if (e.target === cannedModal) {
-    cannedModal.classList.add('hidden');
-  }
+  if (e.target === cannedModal) closeCannedModal();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeCannedModal();
 });
 
 addCannedBtn.addEventListener('click', addCannedResponse);
@@ -712,7 +739,7 @@ function useCannedResponse(text) {
 
 function renderCannedResponses() {
   if (cannedResponses.length === 0) {
-    cannedListEl.innerHTML = '<p style="color:#888;text-align:center;">No saved responses yet</p>';
+    cannedListEl.innerHTML = '<p class="empty-note">No saved replies yet</p>';
     return;
   }
 
@@ -792,7 +819,7 @@ function renderPageJourney(journey) {
   infoPageCount.textContent = journey.length;
 
   if (journey.length === 0) {
-    infoPageJourney.innerHTML = '<div style="color:#666;font-size:0.75rem;">No pages visited yet</div>';
+    infoPageJourney.innerHTML = '<div class="empty-note">No pages visited yet</div>';
     return;
   }
 
@@ -832,6 +859,7 @@ function closeSession(sessionId) {
     currentSessionId = null;
     chatView.classList.add('hidden');
     noSession.classList.remove('hidden');
+    app.classList.remove('in-chat');
   }
   if (sessions[sessionId]) {
     sessions[sessionId].status = 'closed';
@@ -884,8 +912,8 @@ soundToggleBtn.addEventListener('click', () => {
 });
 
 function updateSoundButton() {
-  soundToggleBtn.textContent = soundEnabled ? 'Sound ON' : 'Sound OFF';
-  soundToggleBtn.style.opacity = soundEnabled ? '1' : '0.5';
+  soundToggleBtn.textContent = soundEnabled ? 'Sound on' : 'Sound off';
+  soundToggleBtn.setAttribute('aria-pressed', String(soundEnabled));
 }
 
 // Search and filter
@@ -942,9 +970,9 @@ function exportSessions(format) {
     const data = JSON.stringify(sessionList, null, 2);
     downloadFile(data, 'sessions.json', 'application/json');
   } else if (format === 'csv') {
-    let csv = 'Session ID,Site ID,Status,Messages,Created At,Last Activity\\n';
+    let csv = 'Session ID,Site ID,Status,Messages,Created At,Last Activity\n';
     sessionList.forEach(s => {
-      csv += `${s.id},${s.siteId},${s.status},${s.messageCount || 0},${new Date(s.createdAt).toISOString()},${new Date(s.lastActivity || s.createdAt).toISOString()}\\n`;
+      csv += `${s.id},${s.siteId},${s.status},${s.messageCount || 0},${new Date(s.createdAt).toISOString()},${new Date(s.lastActivity || s.createdAt).toISOString()}\n`;
     });
     downloadFile(csv, 'sessions.csv', 'text/csv');
   }

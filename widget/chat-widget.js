@@ -177,13 +177,8 @@
         'away': 'Support away',
         'offline': 'Leave a message'
       };
-      const statusColor = {
-        'online': '#2ed573',
-        'away': '#ffa502',
-        'offline': '#666'
-      };
       indicator.textContent = statusText[adminStatus] || statusText.offline;
-      indicator.style.color = statusColor[adminStatus] || statusColor.offline;
+      indicator.setAttribute('data-status', statusText[adminStatus] ? adminStatus : 'offline');
     }
   }
 
@@ -262,6 +257,10 @@
     if (window_) {
       window_.setAttribute('data-theme', currentTheme);
     }
+    const widget = document.getElementById('omni-chat-widget');
+    if (widget) {
+      widget.setAttribute('data-theme', currentTheme);
+    }
   }
 
   function updateThemeIcon() {
@@ -277,505 +276,434 @@
     // Inject styles
     const styles = document.createElement('style');
     styles.textContent = `
-      #omni-chat-widget, #omni-chat-widget * { box-sizing: border-box !important; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important; }
+      #omni-chat-widget, #omni-chat-widget * { box-sizing: border-box !important; margin: 0; padding: 0; font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif !important; }
+      #omni-chat-widget {
+        --omni-accent: #6366f1;
+        --omni-accent-strong: color-mix(in oklch, var(--omni-accent) 82%, black);
+        --omni-ease: cubic-bezier(0.22, 0.8, 0.2, 1);
+        --omni-fg: oklch(0.95 0.01 270);
+        --omni-muted: oklch(0.74 0.02 270);
+        --omni-glass: color-mix(in oklch, oklch(0.14 0.02 280) 88%, transparent);
+        --omni-flat: color-mix(in oklch, white 8%, transparent);
+        --omni-flat-strong: color-mix(in oklch, white 13%, transparent);
+        --omni-border: color-mix(in oklch, white 12%, transparent);
+        --omni-hairline: color-mix(in oklch, white 8%, transparent);
+        --omni-success: oklch(0.78 0.16 160);
+        --omni-warning: oklch(0.82 0.15 80);
+        --omni-star: oklch(0.83 0.16 85);
+        --omni-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.6), 0 2px 10px rgb(0 0 0 / 0.2);
+        color: var(--omni-fg);
+        font-size: 14px;
+        line-height: 1.5;
+      }
+      #omni-chat-widget[data-theme="light"] {
+        --omni-fg: oklch(0.18 0.01 270);
+        --omni-muted: oklch(0.45 0.02 270);
+        --omni-glass: color-mix(in oklch, oklch(0.99 0.004 270) 88%, transparent);
+        --omni-flat: color-mix(in oklch, oklch(0.18 0.01 270) 6%, transparent);
+        --omni-flat-strong: color-mix(in oklch, oklch(0.18 0.01 270) 10%, transparent);
+        --omni-border: color-mix(in oklch, oklch(0.18 0.01 270) 11%, transparent);
+        --omni-hairline: color-mix(in oklch, oklch(0.18 0.01 270) 8%, transparent);
+        --omni-success: oklch(0.5 0.13 160);
+        --omni-warning: oklch(0.55 0.13 70);
+        --omni-star: oklch(0.7 0.16 75);
+        --omni-shadow: 0 24px 60px -24px rgb(20 22 40 / 0.35), 0 2px 10px rgb(20 22 40 / 0.08);
+      }
+      #omni-chat-widget button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+      #omni-chat-widget :focus-visible { outline: 2px solid var(--omni-accent) !important; outline-offset: 2px; }
       .omni-hidden { display: none !important; }
+
+      /* Launcher bubble */
       #omni-chat-bubble {
         position: fixed;
-        ${position.includes('right') ? 'right: 20px;' : 'left: 20px;'}
-        ${position.includes('bottom') ? 'bottom: 20px;' : 'top: 20px;'}
-        width: 52px;
-        height: 52px;
+        ${position.includes('right') ? 'right' : 'left'}: 20px;
+        ${position.includes('bottom') ? 'bottom' : 'top'}: 20px;
+        width: 56px;
+        height: 56px;
         border-radius: 50%;
-        background: #18181b;
-        cursor: pointer;
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 2px 12px rgba(0,0,0,0.25);
-        transition: transform 0.2s, box-shadow 0.2s;
         z-index: 99999;
-        border: 1px solid #2a2a2e;
+        background: linear-gradient(135deg, var(--omni-accent), color-mix(in oklch, var(--omni-accent) 60%, oklch(0.62 0.24 330)));
+        border: 1px solid color-mix(in oklch, white 22%, transparent);
+        box-shadow: 0 14px 34px -12px color-mix(in oklab, var(--omni-accent) 85%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.25);
+        transition: transform 200ms var(--omni-ease), box-shadow 200ms var(--omni-ease);
       }
-      #omni-chat-bubble:hover {
-        transform: scale(1.05);
-        box-shadow: 0 4px 16px rgba(0,0,0,0.35);
+      @media (hover: hover) {
+        #omni-chat-bubble:hover {
+          transform: translateY(-2px) scale(1.04);
+          box-shadow: 0 18px 40px -12px color-mix(in oklab, var(--omni-accent) 95%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.25);
+        }
       }
-      #omni-chat-bubble svg { width: 22px; height: 22px; fill: #a1a1aa; }
+      #omni-chat-bubble:active { transform: scale(0.95); }
+      #omni-chat-bubble svg { width: 24px; height: 24px; color: white; }
+      #omni-chat-widget.is-open #omni-chat-bubble .omni-icon-chat { display: none; }
+      #omni-chat-widget:not(.is-open) #omni-chat-bubble .omni-icon-close { display: none; }
       #omni-chat-bubble .notification {
         position: absolute;
-        top: -2px;
-        right: -2px;
-        width: 12px;
-        height: 12px;
-        background: #ef4444;
+        top: 1px;
+        right: 1px;
+        width: 13px;
+        height: 13px;
+        background: oklch(0.66 0.22 25);
         border-radius: 50%;
-        border: 2px solid #18181b;
+        border: 2px solid white;
         display: none;
       }
+
+      /* Window: real glass over the host page */
       #omni-chat-window {
         position: fixed;
-        ${position.includes('right') ? 'right: 20px;' : 'left: 20px;'}
-        ${position.includes('bottom') ? 'bottom: 82px;' : 'top: 82px;'}
-        width: 370px;
+        ${position.includes('right') ? 'right' : 'left'}: 20px;
+        ${position.includes('bottom') ? 'bottom' : 'top'}: 88px;
+        width: 380px;
         max-width: calc(100vw - 40px);
-        height: 500px;
-        max-height: calc(100vh - 110px);
-        background: #18181b;
-        border-radius: 12px;
-        box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+        height: 560px;
+        max-height: calc(100vh - 120px);
+        max-height: calc(100svh - 120px);
         display: none;
         flex-direction: column;
         overflow: hidden;
         z-index: 99998;
-        border: 1px solid #27272a;
+        border-radius: 24px;
+        color: var(--omni-fg);
+        background: var(--omni-glass);
+        border: 1px solid var(--omni-border);
+        -webkit-backdrop-filter: blur(24px) saturate(160%);
+        backdrop-filter: blur(24px) saturate(160%);
+        box-shadow: var(--omni-shadow);
+        transform-origin: ${position.includes('bottom') ? 'bottom' : 'top'} ${position.includes('right') ? 'right' : 'left'};
       }
-      #omni-chat-window.open { display: flex; }
+      #omni-chat-window.open { display: flex; animation: omni-open 300ms var(--omni-ease) both; }
+      @keyframes omni-open { from { opacity: 0; transform: translateY(12px) scale(0.97); } to { opacity: 1; transform: none; } }
+      /* soft accent glow inside the glass, like AIDJ's backdrop */
+      #omni-chat-window::before {
+        content: "";
+        position: absolute;
+        width: 280px; height: 280px;
+        left: -90px; top: -120px;
+        border-radius: 50%;
+        background: var(--omni-accent);
+        opacity: 0.28;
+        filter: blur(70px);
+        pointer-events: none;
+        z-index: -1;
+      }
+      #omni-chat-widget[data-theme="light"] #omni-chat-window::before { opacity: 0.18; }
+      @media (max-width: 480px) {
+        #omni-chat-window {
+          left: 8px !important;
+          right: 8px !important;
+          width: auto;
+          max-width: none;
+          height: calc(100svh - 104px);
+          max-height: none;
+          border-radius: 22px;
+        }
+        #omni-chat-bubble { ${position.includes('right') ? 'right' : 'left'}: 16px; ${position.includes('bottom') ? 'bottom' : 'top'}: 16px; }
+        #omni-chat-window { ${position.includes('bottom') ? 'bottom' : 'top'}: 84px; }
+      }
+
+      /* Header */
       #omni-chat-header {
-        background: #18181b;
-        color: #e4e4e7;
-        padding: 0.875rem 1rem;
-        font-weight: 500;
-        font-size: 14px;
         display: flex;
-        justify-content: space-between;
         align-items: center;
+        gap: 10px;
+        padding: 14px 10px 12px 16px;
         flex-shrink: 0;
-        border-bottom: 1px solid #27272a;
+        border-bottom: 1px solid var(--omni-hairline);
       }
-      #omni-chat-header .close-btn {
-        background: none;
+      .omni-header-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+      .omni-header-title strong { font-size: 16px !important; font-weight: 700; letter-spacing: -0.01em; }
+      #omni-admin-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--omni-muted);
+      }
+      #omni-admin-status::before {
+        content: "";
+        width: 7px; height: 7px;
+        border-radius: 50%;
+        background: currentColor;
+        opacity: 0.8;
+      }
+      #omni-admin-status[data-status="online"] { color: var(--omni-success); }
+      #omni-admin-status[data-status="away"] { color: var(--omni-warning); }
+      .omni-header-btns { display: flex; gap: 2px; align-items: center; }
+      .omni-header-btn, #omni-chat-header .close-btn {
+        background: transparent;
         border: none;
-        width: 28px;
-        height: 28px;
-        border-radius: 6px;
-        font-size: 16px;
-        cursor: pointer;
-        color: #71717a;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        color: var(--omni-muted);
         display: flex;
         align-items: center;
         justify-content: center;
-        transition: background 0.15s, color 0.15s;
+        transition: background-color 120ms var(--omni-ease), color 120ms var(--omni-ease), transform 120ms var(--omni-ease);
       }
-      #omni-chat-header .close-btn:hover {
-        background: #27272a;
-        color: #e4e4e7;
-      }
-      .omni-header-btns {
-        display: flex;
-        gap: 2px;
-        align-items: center;
-      }
-      .omni-header-btn {
-        background: none;
-        border: none;
-        width: 28px;
-        height: 28px;
-        border-radius: 6px;
-        cursor: pointer;
-        color: #71717a;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: background 0.15s, color 0.15s;
-      }
-      .omni-header-btn:hover {
-        background: #27272a;
-        color: #e4e4e7;
-      }
+      .omni-header-btn svg { width: 16px; height: 16px; }
+      #omni-chat-header .close-btn svg { width: 18px; height: 18px; }
+      .omni-header-btn:hover, #omni-chat-header .close-btn:hover { background: var(--omni-flat-strong); color: var(--omni-fg); }
+      .omni-header-btn:active, #omni-chat-header .close-btn:active { transform: scale(0.92); }
+
+      /* Messages */
       #omni-chat-widget #omni-chat-messages {
         flex: 1;
-        padding: 1.5rem 1.25rem !important;
+        padding: 16px 14px !important;
         overflow-y: auto;
         display: flex;
         flex-direction: column;
-        gap: 1rem !important;
-        background: #0f0f12;
+        gap: 8px !important;
+        scrollbar-width: thin;
+        scrollbar-color: var(--omni-flat-strong) transparent;
       }
       #omni-chat-messages::-webkit-scrollbar { width: 4px; }
       #omni-chat-messages::-webkit-scrollbar-track { background: transparent; }
-      #omni-chat-messages::-webkit-scrollbar-thumb { background: #27272a; border-radius: 2px; }
+      #omni-chat-messages::-webkit-scrollbar-thumb { background: var(--omni-flat-strong); border-radius: 2px; }
       #omni-chat-widget .omni-msg {
-        max-width: 80%;
-        padding: 1rem 1.125rem !important;
-        border-radius: 12px;
-        font-size: 13.5px;
+        max-width: 82%;
+        padding: 9px 13px !important;
+        border-radius: 18px;
+        font-size: 14px;
         line-height: 1.5;
-        word-wrap: break-word;
-        overflow-wrap: break-word;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+        animation: omni-rise 200ms var(--omni-ease) both;
       }
+      @keyframes omni-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
       .omni-msg.visitor {
-        background: #27272a;
-        color: #e4e4e7;
         align-self: flex-end;
-        border-bottom-right-radius: 4px;
+        background: var(--omni-accent-strong);
+        color: white;
+        border-bottom-right-radius: 6px;
         position: relative;
       }
-      .read-status {
-        display: inline-block;
-        font-size: 10px;
-        color: #52525b;
-        margin-left: 4px;
-        vertical-align: middle;
-      }
-      .omni-msg.visitor .read-status {
-        color: #71717a;
-      }
-      .omni-msg.admin {
-        background: #1e3a5f;
-        color: #e4e4e7;
+      .omni-msg.admin, .omni-msg.ai {
         align-self: flex-start;
-        border-bottom-left-radius: 4px;
+        background: var(--omni-flat);
+        border: 1px solid var(--omni-border);
+        border-bottom-left-radius: 6px;
       }
-      .omni-msg.ai {
-        background: #1c1c24;
-        color: #d4d4d8;
-        align-self: flex-start;
-        border-bottom-left-radius: 4px;
-        border: 1px solid #27272a;
-      }
+      .omni-msg.ai { background: color-mix(in oklch, var(--omni-accent) 12%, transparent); border-color: color-mix(in oklch, var(--omni-accent) 28%, transparent); }
       .omni-msg.system {
-        background: transparent;
-        color: #52525b;
-        font-size: 12px;
-        text-align: center;
         align-self: center;
-        padding: 0.375rem;
+        background: transparent;
+        color: var(--omni-muted);
+        font-size: 12px !important;
+        text-align: center;
+        padding: 4px 8px !important;
       }
       .omni-msg.streaming::after {
-        content: '\\25CB';
-        animation: blink 0.8s infinite;
-        margin-left: 3px;
-        color: #52525b;
+        content: "";
+        display: inline-block;
+        width: 6px; height: 6px;
+        margin-left: 5px;
+        border-radius: 50%;
+        background: currentColor;
+        opacity: 0.55;
+        vertical-align: 1px;
       }
-      @keyframes blink { 50% { opacity: 0; } }
+      #omni-chat-widget .read-status {
+        display: inline-block;
+        font-size: 10px;
+        margin-left: 6px;
+        opacity: 0.75;
+        vertical-align: middle;
+      }
       #omni-chat-status {
         text-align: center;
         font-size: 12px;
-        color: #71717a;
-        padding: 0.375rem 1rem;
-        background: #18181b;
+        color: var(--omni-muted);
+        padding: 6px 16px;
         display: none;
         flex-shrink: 0;
-        border-top: 1px solid #27272a;
+        border-top: 1px solid var(--omni-hairline);
       }
       #omni-chat-status.show { display: block; }
       #omni-typing-indicator {
         display: none;
-        padding: 0.375rem 1rem;
+        padding: 0 16px 8px;
         font-size: 12px;
-        color: #71717a;
+        color: var(--omni-muted);
       }
-      #omni-typing-indicator .dots {
-        display: inline-block;
-      }
-      #omni-typing-indicator .dots span {
-        animation: typingDot 1.4s infinite;
-        display: inline-block;
-      }
-      #omni-typing-indicator .dots span:nth-child(2) { animation-delay: 0.2s; }
-      #omni-typing-indicator .dots span:nth-child(3) { animation-delay: 0.4s; }
-      @keyframes typingDot {
-        0%, 60%, 100% { transform: translateY(0); }
-        30% { transform: translateY(-3px); }
-      }
-      /* Light theme */
-      #omni-chat-window[data-theme="light"] {
-        background: #fff;
-        border-color: #e4e4e7;
-      }
-      #omni-chat-window[data-theme="light"] #omni-chat-header {
-        background: #fff;
-        color: #18181b;
-        border-color: #e4e4e7;
-      }
-      #omni-chat-window[data-theme="light"] #omni-chat-header .close-btn { color: #a1a1aa; }
-      #omni-chat-window[data-theme="light"] #omni-chat-header .close-btn:hover { background: #f4f4f5; color: #18181b; }
-      #omni-chat-window[data-theme="light"] .omni-header-btn { color: #a1a1aa; }
-      #omni-chat-window[data-theme="light"] .omni-header-btn:hover { background: #f4f4f5; color: #18181b; }
-      #omni-chat-window[data-theme="light"] #omni-chat-messages {
-        background: #fafafa;
-      }
-      #omni-chat-window[data-theme="light"] .omni-msg.visitor {
-        background: #e4e4e7;
-        color: #18181b;
-      }
-      #omni-chat-window[data-theme="light"] .omni-msg.ai {
-        background: #fff;
-        color: #18181b;
-        border-color: #e4e4e7;
-      }
-      #omni-chat-window[data-theme="light"] .omni-msg.admin {
-        background: #dbeafe;
-        color: #18181b;
-      }
-      #omni-chat-window[data-theme="light"] #omni-chat-input {
-        background: #fff;
-        border-color: #e4e4e7;
-        color: #18181b;
-      }
-      #omni-chat-window[data-theme="light"] #omni-chat-input::placeholder {
-        color: #a1a1aa;
-      }
-      #omni-chat-window[data-theme="light"] #omni-chat-input-area {
-        background: #fff;
-        border-color: #e4e4e7;
-      }
-      #omni-chat-window[data-theme="light"] #omni-chat-status {
-        background: #fafafa;
-        color: #71717a;
-        border-color: #e4e4e7;
-      }
-      #omni-chat-window[data-theme="light"] #omni-typing-indicator {
-        color: #71717a;
-      }
-      #omni-chat-window[data-theme="light"] #omni-emoji-picker {
-        background: #fff;
-        border-color: #e4e4e7;
-      }
-      #omni-chat-window[data-theme="light"] .omni-emoji-btn:hover { background: #f4f4f5; }
+      #omni-typing-indicator .dots { display: inline-block; margin-left: 2px; }
+      #omni-typing-indicator .dots span { animation: omni-dot 1.2s var(--omni-ease) infinite; display: inline-block; }
+      #omni-typing-indicator .dots span:nth-child(2) { animation-delay: 0.15s; }
+      #omni-typing-indicator .dots span:nth-child(3) { animation-delay: 0.3s; }
+      @keyframes omni-dot { 0%, 60%, 100% { transform: none; opacity: 0.4; } 30% { transform: translateY(-3px); opacity: 1; } }
+
       /* Pre-chat form */
       #omni-prechat-form {
-        padding: 1.5rem;
-        background: #0f0f12;
+        padding: 24px 18px;
         flex: 1;
         display: flex;
         flex-direction: column;
-        gap: 0.75rem;
+        gap: 12px;
       }
-      #omni-prechat-form h3 {
-        color: #e4e4e7;
-        font-size: 0.95rem;
-        font-weight: 500;
-        margin-bottom: 0.25rem;
-      }
-      #omni-prechat-form p {
-        color: #71717a;
-        font-size: 0.8rem;
-      }
-      .omni-form-input {
+      #omni-prechat-form h3 { font-size: 18px !important; font-weight: 700; letter-spacing: -0.01em; }
+      #omni-prechat-form p { color: var(--omni-muted); font-size: 13px; margin-bottom: 4px; }
+      .omni-form-input, .omni-feedback-comment, #omni-chat-input {
         width: 100%;
-        padding: 0.625rem 0.875rem;
-        border: 1px solid #27272a;
-        border-radius: 8px;
-        background: #18181b;
-        color: #e4e4e7;
-        font-size: 13.5px;
-      }
-      .omni-form-input:focus {
+        border-radius: 14px;
+        border: 1px solid var(--omni-border);
+        background: var(--omni-flat);
+        color: var(--omni-fg);
+        font-size: 16px !important;
         outline: none;
-        border-color: #3f3f46;
+        transition: border-color 120ms var(--omni-ease), box-shadow 120ms var(--omni-ease);
       }
-      .omni-form-btn {
-        padding: 0.625rem 1rem;
+      .omni-form-input { height: 46px; padding: 0 14px !important; }
+      .omni-form-input::placeholder, #omni-chat-input::placeholder, .omni-feedback-comment::placeholder { color: var(--omni-muted); opacity: 0.9; }
+      #omni-chat-widget .omni-form-input:focus-visible, #omni-chat-widget .omni-feedback-comment:focus-visible, #omni-chat-widget #omni-chat-input:focus-visible { outline: none !important; }
+      .omni-form-input:focus, .omni-feedback-comment:focus, #omni-chat-input:focus {
+        border-color: var(--omni-accent);
+        box-shadow: 0 0 0 3px color-mix(in oklch, var(--omni-accent) 28%, transparent);
+      }
+      .omni-form-btn, .omni-feedback-submit {
+        height: 44px;
+        padding: 0 20px !important;
         border: none;
-        border-radius: 8px;
-        background: #27272a;
-        color: #e4e4e7;
-        font-weight: 500;
-        font-size: 13.5px;
-        cursor: pointer;
-        transition: background 0.15s;
+        border-radius: 999px;
+        background: var(--omni-accent-strong);
+        color: white !important;
+        font-weight: 600;
+        font-size: 14px;
+        box-shadow: 0 12px 28px -14px color-mix(in oklab, var(--omni-accent) 90%, transparent);
+        transition: transform 120ms var(--omni-ease), background-color 120ms var(--omni-ease);
       }
-      .omni-form-btn:hover { background: #3f3f46; }
-      /* Admin status */
-      #omni-admin-status {
-        font-size: 11px;
-        padding: 2px 8px;
-        border-radius: 10px;
-        color: #71717a;
-        font-weight: 400;
-      }
-      /* Emoji picker */
-      #omni-emoji-picker {
-        display: none;
-        position: absolute;
-        bottom: 100%;
-        left: 0;
-        background: #18181b;
-        border: 1px solid #27272a;
-        border-radius: 8px;
-        padding: 8px;
-        margin-bottom: 4px;
-        width: 200px;
-        flex-wrap: wrap;
-        gap: 2px;
-        z-index: 10;
-      }
-      #omni-emoji-picker.show { display: flex; }
-      .omni-emoji-btn {
-        width: 32px;
-        height: 32px;
-        border: none;
-        background: transparent;
-        font-size: 18px;
-        cursor: pointer;
-        border-radius: 4px;
-        transition: background 0.15s;
-      }
-      .omni-emoji-btn:hover { background: #27272a; }
-      #omni-emoji-toggle {
-        background: transparent;
-        border: none;
-        font-size: 18px;
-        cursor: pointer;
-        padding: 4px;
-        opacity: 0.6;
-        transition: opacity 0.15s;
-      }
-      #omni-emoji-toggle:hover { opacity: 1; }
-      /* Feedback prompt */
-      .omni-feedback-prompt {
-        background: #18181b;
-        border: 1px solid #27272a;
-        border-radius: 10px;
-        padding: 1rem;
-        margin: 0.75rem 0;
-        text-align: center;
-      }
-      .omni-feedback-title {
-        font-weight: 500;
-        margin-bottom: 0.75rem;
-        color: #e4e4e7;
-        font-size: 13.5px;
-      }
-      .omni-feedback-stars {
-        display: flex;
-        justify-content: center;
-        gap: 6px;
-        margin-bottom: 0.75rem;
-      }
-      .omni-star {
-        background: none;
-        border: none;
-        font-size: 24px;
-        color: #3f3f46;
-        cursor: pointer;
-        transition: color 0.15s, transform 0.15s;
-        padding: 0;
-      }
-      .omni-star:hover, .omni-star.hover { color: #fbbf24; }
-      .omni-star.selected { color: #fbbf24; }
-      .omni-star:hover { transform: scale(1.15); }
-      .omni-feedback-comment {
-        width: 100%;
-        padding: 0.625rem;
-        border: 1px solid #27272a;
-        border-radius: 8px;
-        background: #0f0f12;
-        color: #e4e4e7;
-        font-size: 13px;
-        resize: none;
-        margin-bottom: 0.625rem;
-        min-height: 50px;
-      }
-      .omni-feedback-comment:focus {
-        outline: none;
-        border-color: #3f3f46;
-      }
-      .omni-feedback-submit {
-        padding: 0.5rem 1.25rem;
-        border: none;
-        border-radius: 8px;
-        background: #27272a;
-        color: #e4e4e7;
-        font-weight: 500;
-        font-size: 13px;
-        cursor: pointer;
-        transition: background 0.15s;
-      }
-      .omni-feedback-submit:hover { background: #3f3f46; }
-      .omni-feedback-thanks {
-        color: #4ade80;
-        font-weight: 500;
-        padding: 0.75rem;
-        font-size: 13.5px;
-      }
+      .omni-form-btn:hover, .omni-feedback-submit:hover { background: color-mix(in oklch, var(--omni-accent-strong) 88%, white); }
+      .omni-form-btn:active, .omni-feedback-submit:active { transform: scale(0.97); }
+
+      /* Composer */
       #omni-chat-input-area {
-        padding: 0.75rem;
-        background: #18181b;
-        border-top: 1px solid #27272a;
+        position: relative;
+        padding: 10px 12px 10px !important;
         flex-shrink: 0;
+        border-top: 1px solid var(--omni-hairline);
       }
+      .omni-composer { display: flex; gap: 6px; align-items: flex-end; }
       #omni-chat-input {
-        width: 100%;
-        padding: 0.625rem 0.875rem;
-        border: 1px solid #27272a;
-        border-radius: 10px;
-        background: #0f0f12;
-        color: #e4e4e7;
-        font-size: 13.5px;
+        flex: 1;
+        min-height: 44px;
+        max-height: 120px;
+        padding: 10px 14px !important;
         resize: none;
         line-height: 1.4;
       }
-      #omni-chat-input::placeholder { color: #52525b; }
-      #omni-chat-input:focus {
-        outline: none;
-        border-color: #3f3f46;
+      #omni-emoji-toggle, #omni-send-btn {
+        flex: none;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background-color 120ms var(--omni-ease), transform 120ms var(--omni-ease), opacity 120ms var(--omni-ease);
       }
-      #omni-chat-actions {
+      #omni-emoji-toggle { background: transparent; font-size: 20px; opacity: 0.75; }
+      #omni-emoji-toggle:hover { opacity: 1; background: var(--omni-flat-strong); }
+      #omni-send-btn { background: var(--omni-accent-strong); color: white; }
+      #omni-send-btn svg { width: 18px; height: 18px; transition: transform 200ms var(--omni-ease); }
+      #omni-send-btn:hover svg { transform: translateX(2px); }
+      #omni-send-btn:active, #omni-emoji-toggle:active { transform: scale(0.92); }
+      #omni-emoji-picker {
         display: none;
-        gap: 0.375rem;
-        margin-top: 0.5rem;
+        position: absolute;
+        bottom: calc(100% + 6px);
+        left: 10px;
+        width: 232px;
+        padding: 8px !important;
+        flex-wrap: wrap;
+        gap: 2px;
+        z-index: 10;
+        border-radius: 18px;
+        background: var(--omni-glass);
+        border: 1px solid var(--omni-border);
+        -webkit-backdrop-filter: blur(24px) saturate(160%);
+        backdrop-filter: blur(24px) saturate(160%);
+        box-shadow: var(--omni-shadow);
       }
+      #omni-emoji-picker.show { display: flex; animation: omni-rise 200ms var(--omni-ease) both; }
+      .omni-emoji-btn {
+        width: 36px;
+        height: 36px;
+        border: none;
+        background: transparent;
+        font-size: 19px;
+        border-radius: 10px;
+        transition: background-color 120ms var(--omni-ease), transform 120ms var(--omni-ease);
+      }
+      .omni-emoji-btn:hover { background: var(--omni-flat-strong); transform: scale(1.08); }
+
+      #omni-chat-actions { display: none; gap: 8px; margin-top: 8px !important; }
       #omni-chat-actions.show { display: flex; }
       .omni-action-btn {
         flex: 1;
-        padding: 0.5rem 0.75rem;
-        border: 1px solid #27272a;
-        border-radius: 8px;
-        font-size: 12.5px;
-        font-weight: 500;
-        cursor: pointer;
-        transition: background 0.15s;
-        background: #18181b;
-        color: #a1a1aa;
+        height: 38px;
+        padding: 0 12px !important;
+        border-radius: 999px;
+        border: 1px solid var(--omni-border);
+        background: var(--omni-flat);
+        color: var(--omni-fg);
+        font-size: 13px;
+        font-weight: 600;
+        transition: background-color 120ms var(--omni-ease), transform 120ms var(--omni-ease);
       }
-      .omni-action-btn:hover {
-        background: #27272a;
-        color: #e4e4e7;
+      .omni-action-btn:hover { background: var(--omni-flat-strong); }
+      .omni-action-btn:active { transform: scale(0.97); }
+      .omni-action-btn.human { color: var(--omni-success); }
+
+      /* Feedback */
+      .omni-feedback-prompt {
+        align-self: stretch;
+        margin: 6px 0 !important;
+        padding: 16px !important;
+        border-radius: 18px;
+        background: var(--omni-flat);
+        border: 1px solid var(--omni-border);
+        text-align: center;
       }
-      .omni-action-btn:active { transform: translateY(0); }
-      .omni-action-btn.human {
-        background: #18181b;
-        color: #4ade80;
-        border-color: #27272a;
+      .omni-feedback-title { font-weight: 600; font-size: 14px; margin-bottom: 10px !important; }
+      .omni-feedback-stars { display: flex; justify-content: center; gap: 4px; margin-bottom: 10px !important; }
+      .omni-star {
+        background: none;
+        border: none;
+        width: 36px;
+        height: 36px;
+        font-size: 24px;
+        color: var(--omni-flat-strong);
+        color: color-mix(in oklch, var(--omni-fg) 25%, transparent);
+        transition: color 120ms var(--omni-ease), transform 120ms var(--omni-ease);
       }
-      .omni-action-btn.human:hover { background: #27272a; }
-      .omni-action-btn.ai {
-        background: #18181b;
-        color: #a1a1aa;
-        border-color: #27272a;
-      }
-      .omni-action-btn.ai:hover { background: #27272a; color: #e4e4e7; }
+      .omni-star:hover, .omni-star.hover, .omni-star.selected { color: var(--omni-star); }
+      .omni-star:hover { transform: scale(1.12); }
+      .omni-feedback-comment { min-height: 60px; padding: 10px 12px !important; resize: none; margin-bottom: 10px !important; }
+      .omni-feedback-thanks { color: var(--omni-success); font-weight: 600; padding: 8px !important; font-size: 14px; }
+
+      /* Legal */
       #omni-chat-legal {
         text-align: center;
-        padding: 6px 12px;
-        background: #18181b;
-        border-top: 1px solid #27272a;
+        padding: 6px 12px 8px !important;
         flex-shrink: 0;
+        font-size: 11px;
       }
-      #omni-chat-legal a {
-        color: #52525b;
-        font-size: 10px;
-        text-decoration: none;
-        transition: color 0.15s;
+      #omni-chat-legal a { color: var(--omni-muted); text-decoration: none; transition: color 120ms var(--omni-ease); }
+      #omni-chat-legal a:hover { color: var(--omni-fg); text-decoration: underline; }
+      #omni-chat-legal span { color: var(--omni-muted); margin: 0 4px !important; opacity: 0.6; }
+
+      @media (prefers-reduced-motion: reduce) {
+        #omni-chat-widget *, #omni-chat-widget *::before, #omni-chat-widget *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
       }
-      #omni-chat-legal a:hover {
-        color: #a1a1aa;
-        text-decoration: underline;
-      }
-      #omni-chat-legal span {
-        color: #3f3f46;
-        font-size: 10px;
-        margin: 0 4px;
-      }
-      #omni-chat-window[data-theme="light"] #omni-chat-legal {
-        background: #fff;
-        border-color: #e4e4e7;
-      }
-      #omni-chat-window[data-theme="light"] #omni-chat-legal a { color: #a1a1aa; }
-      #omni-chat-window[data-theme="light"] #omni-chat-legal a:hover { color: #52525b; }
-      #omni-chat-window[data-theme="light"] #omni-chat-legal span { color: #d4d4d8; }
     `;
     document.head.appendChild(styles);
 
@@ -783,42 +711,46 @@
     const container = document.createElement('div');
     container.id = 'omni-chat-widget';
     container.innerHTML = `
-      <div id="omni-chat-bubble">
-        <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>
+      <button type="button" id="omni-chat-bubble" aria-label="Open chat" aria-expanded="false" aria-controls="omni-chat-window">
+        <svg class="omni-icon-chat" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg>
+        <svg class="omni-icon-close" viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg>
         <span class="notification"></span>
-      </div>
-      <div id="omni-chat-window">
+      </button>
+      <div id="omni-chat-window" role="dialog" aria-label="Chat">
         <div id="omni-chat-header">
-          <span>Chat with us</span>
-          <span id="omni-admin-status">Leave a message</span>
+          <div class="omni-header-title">
+            <strong>Chat with us</strong>
+            <span id="omni-admin-status" data-status="offline">Leave a message</span>
+          </div>
           <div class="omni-header-btns">
-            <button id="omni-download-btn" class="omni-header-btn" title="Download transcript">
+            <button type="button" id="omni-download-btn" class="omni-header-btn" title="Download transcript" aria-label="Download transcript">
               <svg viewBox="0 0 24 24" width="14" height="14"><path fill="currentColor" d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
             </button>
-            <button id="omni-theme-toggle" class="omni-header-btn" title="Toggle theme"></button>
-            <button id="omni-sound-toggle" class="omni-header-btn" title="Toggle sound"></button>
-            <button class="close-btn">&times;</button>
+            <button type="button" id="omni-theme-toggle" class="omni-header-btn" title="Light or dark" aria-label="Switch light or dark"></button>
+            <button type="button" id="omni-sound-toggle" class="omni-header-btn" title="Sound" aria-label="Turn sound on or off"></button>
+            <button type="button" class="close-btn" aria-label="Close chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg></button>
           </div>
         </div>
         <div id="omni-prechat-form" class="${prechatEnabled && !visitorName ? '' : 'omni-hidden'}">
           <h3>Before we start</h3>
           <p>Please introduce yourself so we can help you better.</p>
-          <input type="text" id="omni-name-input" class="omni-form-input" placeholder="Your name *" value="${visitorName}">
-          <input type="email" id="omni-email-input" class="omni-form-input" placeholder="Email (optional)" value="${visitorEmail}">
-          <button id="omni-prechat-submit" class="omni-form-btn">Start Chat</button>
+          <input type="text" id="omni-name-input" class="omni-form-input" placeholder="Your name *" value="${escapeHtml(visitorName)}" aria-label="Your name">
+          <input type="email" id="omni-email-input" class="omni-form-input" placeholder="Email (optional)" value="${escapeHtml(visitorEmail)}" aria-label="Email (optional)">
+          <button type="button" id="omni-prechat-submit" class="omni-form-btn">Start chat</button>
         </div>
         <div id="omni-chat-messages" class="${prechatEnabled && !visitorName ? 'omni-hidden' : ''}"></div>
         <div id="omni-chat-status"></div>
         <div id="omni-typing-indicator">Support is typing<span class="dots"><span>.</span><span>.</span><span>.</span></span></div>
-        <div id="omni-chat-input-area" class="${prechatEnabled && !visitorName ? 'omni-hidden' : ''}" style="position:relative;">
-          <div style="display:flex;gap:8px;align-items:flex-end;">
-            <button id="omni-emoji-toggle">😊</button>
-            <textarea id="omni-chat-input" rows="2" placeholder="Type your message..." style="flex:1;"></textarea>
+        <div id="omni-chat-input-area" class="${prechatEnabled && !visitorName ? 'omni-hidden' : ''}">
+          <div class="omni-composer">
+            <button type="button" id="omni-emoji-toggle" aria-label="Emoji">😊</button>
+            <textarea id="omni-chat-input" rows="1" placeholder="Type your message…" aria-label="Message"></textarea>
+            <button type="button" id="omni-send-btn" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg></button>
           </div>
-          <div id="omni-emoji-picker">${COMMON_EMOJIS.map(e => `<button class="omni-emoji-btn">${e}</button>`).join('')}</div>
+          <div id="omni-emoji-picker">${COMMON_EMOJIS.map(e => `<button type="button" class="omni-emoji-btn">${e}</button>`).join('')}</div>
           <div id="omni-chat-actions">
-            <button class="omni-action-btn human">Wait for Human</button>
-            <button class="omni-action-btn ai">Ask AI</button>
+            <button type="button" class="omni-action-btn human">Wait for a person</button>
+            <button type="button" class="omni-action-btn ai">Ask AI</button>
           </div>
         </div>
         <div id="omni-chat-legal">
@@ -829,6 +761,9 @@
       </div>
     `;
     document.body.appendChild(container);
+    if (window.CSS && CSS.supports('color', primaryColor)) {
+      container.style.setProperty('--omni-accent', primaryColor);
+    }
 
     // Event listeners
     const bubble = document.getElementById('omni-chat-bubble');
@@ -839,9 +774,24 @@
     const humanBtn = actions.querySelector('.human');
     const aiBtn = actions.querySelector('.ai');
 
+    function closeChat() {
+      isOpen = false;
+      window_.classList.remove('open');
+      container.classList.remove('is-open');
+      bubble.setAttribute('aria-expanded', 'false');
+      bubble.setAttribute('aria-label', 'Open chat');
+    }
+
     bubble.addEventListener('click', () => {
+      if (isOpen) {
+        closeChat();
+        return;
+      }
       isOpen = true;
       window_.classList.add('open');
+      container.classList.add('is-open');
+      bubble.setAttribute('aria-expanded', 'true');
+      bubble.setAttribute('aria-label', 'Close chat');
       bubble.querySelector('.notification').style.display = 'none';
       input.focus();
       // Mark messages as seen when opening widget
@@ -851,8 +801,15 @@
     });
 
     closeBtn.addEventListener('click', () => {
-      isOpen = false;
-      window_.classList.remove('open');
+      closeChat();
+      bubble.focus();
+    });
+
+    window_.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeChat();
+        bubble.focus();
+      }
     });
 
     // Sound toggle
@@ -897,24 +854,41 @@
       });
     }
 
+    function submitInput() {
+      const text = input.value.trim();
+      if (text) {
+        sendMessage(text);
+        input.value = '';
+        if (chatMode === 'ai') {
+          // Auto-request AI response
+          socket.emit('visitor:request-ai');
+        } else if (chatMode === null) {
+          // First message — show mode buttons
+          actions.classList.add('show');
+        }
+        // If chatMode === 'human', just send and wait
+      }
+      autosize();
+    }
+
     input.addEventListener('keypress', (e) => {
       if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
-        const text = input.value.trim();
-        if (text) {
-          sendMessage(text);
-          input.value = '';
-          if (chatMode === 'ai') {
-            // Auto-request AI response
-            socket.emit('visitor:request-ai');
-          } else if (chatMode === null) {
-            // First message — show mode buttons
-            actions.classList.add('show');
-          }
-          // If chatMode === 'human', just send and wait
-        }
+        submitInput();
       }
     });
+
+    document.getElementById('omni-send-btn').addEventListener('click', () => {
+      submitInput();
+      input.focus();
+    });
+
+    // Grow the message box with its text, up to the CSS max-height
+    function autosize() {
+      input.style.height = 'auto';
+      input.style.height = Math.min(input.scrollHeight + 2, 120) + 'px';
+    }
+    input.addEventListener('input', autosize);
 
     input.addEventListener('input', () => {
       if (input.value.trim()) {
@@ -1112,9 +1086,13 @@
     });
   }
 
+  // Safe for text and attribute values
   function escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
+    return String(text ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 })();

@@ -24,7 +24,10 @@ const typingTimers = new Map(); // sessionId -> { visitor: timeout, admin: timeo
 let adminOnlineStatus = 'offline'; // online | away | offline
 
 function getClientIp(socket) {
-  return socket.handshake.headers['x-forwarded-for']?.split(',')[0]?.trim()
+  // Cloudflare's header first: it can't be set by the client. X-Forwarded-For can be forged
+  // by anyone who reaches the port directly.
+  return socket.handshake.headers['cf-connecting-ip']?.trim()
+    || socket.handshake.headers['x-forwarded-for']?.split(',')[0]?.trim()
     || socket.handshake.address
     || 'unknown';
 }
