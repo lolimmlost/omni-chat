@@ -2,109 +2,142 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0a16" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f7f7fb" media="(prefers-color-scheme: light)">
   <title>Omni-Chat Admin</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="preload" href="/admin/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/admin/glass.css">
+  <link rel="stylesheet" href="/admin/style.css">
 </head>
 <body>
-  <div id="auth-screen">
-    <div class="auth-box">
-      <h1>Omni-Chat</h1>
-      <p>Enter admin token to continue</p>
-      <input type="password" id="token-input" placeholder="Admin token" autofocus>
-      <button id="auth-btn">Login</button>
-      <p id="auth-error" class="error"></p>
-    </div>
+  <div class="glass-backdrop" aria-hidden="true"></div>
+
+  <!-- Inline icon set -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-chat" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 11v6M12 7.5v.01"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/><path fill="currentColor" d="M19 15l.9 2.1 2.1.9-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  </svg>
+
+  <div id="auth-screen" class="auth-screen">
+    <form class="auth-card glass-surface rise" id="auth-form" autocomplete="off">
+      <div class="brand">
+        <span class="brand-mark"><svg><use href="#i-chat"/></svg></span>
+        <div>
+          <h1 class="page-title">Omni-Chat</h1>
+          <p class="muted">Live chat admin</p>
+        </div>
+      </div>
+      <label class="eyebrow" for="token-input">Admin token</label>
+      <input type="password" id="token-input" class="field" placeholder="Paste your admin token" autocomplete="current-password" autofocus>
+      <button id="auth-btn" class="btn btn-primary" type="button">Sign in <svg class="nudge"><use href="#i-send"/></svg></button>
+      <p id="auth-error" class="form-error" role="alert"></p>
+    </form>
   </div>
 
   <div id="app" class="hidden">
-    <aside id="sidebar">
+    <aside id="sidebar" class="glass-surface">
       <div class="sidebar-header">
-        <h2>Sessions</h2>
-        <span id="session-count">0</span>
+        <h1 class="page-title">Sessions</h1>
+        <span id="session-count" class="count-badge" aria-label="Open sessions">0</span>
       </div>
       <div class="search-box">
-        <input type="text" id="session-search" placeholder="Search sessions... (Ctrl+K)">
-        <select id="session-filter">
+        <div class="search-field">
+          <svg aria-hidden="true"><use href="#i-search"/></svg>
+          <input type="search" id="session-search" class="field" placeholder="Search  (Ctrl+K)" aria-label="Search sessions">
+        </div>
+        <select id="session-filter" class="field" aria-label="Filter sessions by status">
           <option value="all">All</option>
           <option value="waiting_human">Waiting</option>
           <option value="active">Active</option>
         </select>
       </div>
-      <ul id="session-list"></ul>
-      <div class="sidebar-actions">
-        <button id="clear-inactive-btn" class="sidebar-btn" title="Close sessions inactive for 5+ min">Clear Inactive</button>
-        <button id="clear-all-btn" class="sidebar-btn danger" title="Close all sessions">Clear All</button>
-      </div>
-      <div class="sidebar-actions">
-        <button id="export-json-btn" class="sidebar-btn" title="Export as JSON">Export JSON</button>
-        <button id="export-csv-btn" class="sidebar-btn" title="Export as CSV">Export CSV</button>
-        <button id="sound-toggle-btn" class="sidebar-btn" title="Toggle sound">Sound</button>
-      </div>
-      <div class="sidebar-actions">
-        <button id="canned-responses-btn" class="sidebar-btn" title="Manage saved responses">Canned Responses</button>
-        <a href="/admin/analytics/" class="sidebar-btn" style="text-decoration:none;text-align:center;">Analytics</a>
+      <ul id="session-list" aria-label="Chat sessions"></ul>
+      <div class="sidebar-footer">
+        <div class="sidebar-actions">
+          <button id="canned-responses-btn" class="sidebar-btn chip" type="button" title="Manage saved responses">Saved replies</button>
+          <a href="/admin/analytics/" class="sidebar-btn chip"><svg aria-hidden="true"><use href="#i-chart"/></svg>Analytics</a>
+          <button id="sound-toggle-btn" class="sidebar-btn chip" type="button" aria-pressed="true" title="Toggle notification sound">Sound</button>
+        </div>
+        <div class="sidebar-actions">
+          <button id="export-json-btn" class="sidebar-btn chip" type="button" title="Export open sessions as JSON">JSON</button>
+          <button id="export-csv-btn" class="sidebar-btn chip" type="button" title="Export open sessions as CSV">CSV</button>
+          <button id="clear-inactive-btn" class="sidebar-btn chip" type="button" title="Close sessions inactive for 5+ min">Clear inactive</button>
+          <button id="clear-all-btn" class="sidebar-btn chip danger" type="button" title="Close all sessions">Clear all</button>
+        </div>
       </div>
     </aside>
 
-    <div id="canned-modal" class="modal hidden">
-      <div class="modal-content">
+    <div id="canned-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="canned-title">
+      <div class="modal-content glass-surface">
         <div class="modal-header">
-          <h3>Canned Responses</h3>
-          <button class="modal-close">&times;</button>
+          <h2 class="section-title" id="canned-title">Saved replies</h2>
+          <button class="modal-close btn btn-sm btn-icon" type="button" aria-label="Close"><svg><use href="#i-close"/></svg></button>
         </div>
         <div class="modal-body">
           <div class="canned-add-form">
-            <input type="text" id="canned-text" placeholder="Response text...">
-            <select id="canned-category">
+            <input type="text" id="canned-text" class="field" placeholder="Reply text…" aria-label="Reply text">
+            <select id="canned-category" class="field" aria-label="Category">
               <option value="general">General</option>
               <option value="greeting">Greeting</option>
               <option value="closing">Closing</option>
               <option value="support">Support</option>
               <option value="sales">Sales</option>
             </select>
-            <button id="add-canned-btn">Add</button>
+            <button id="add-canned-btn" class="btn btn-primary" type="button">Add</button>
           </div>
           <div id="canned-list"></div>
         </div>
       </div>
     </div>
 
-    <main id="chat-area">
+    <main id="chat-area" class="glass-surface">
       <div id="no-session">
-        <p>Select a session from the sidebar to view the conversation</p>
+        <span class="brand-mark"><svg><use href="#i-chat"/></svg></span>
+        <h2 class="section-title">No conversation open</h2>
+        <p class="muted">Pick a session from the list to read and reply.</p>
       </div>
 
       <div id="chat-view" class="hidden">
         <header id="chat-header">
+          <button id="back-btn" class="btn btn-sm btn-icon" type="button" aria-label="Back to sessions"><svg><use href="#i-back"/></svg></button>
           <div class="header-info">
-            <span id="chat-site"></span>
-            <span id="chat-status"></span>
-            <span id="chat-timer" class="timer"></span>
+            <span id="chat-site" class="section-title"></span>
+            <div class="header-sub">
+              <span id="chat-status" class="status"></span>
+              <span id="chat-timer" class="timer"></span>
+            </div>
           </div>
           <div class="header-actions">
-            <button id="visitor-info-btn" class="header-btn" title="View visitor info">Info</button>
-            <button id="session-meta-btn" class="header-btn" title="Notes & Tags">Notes</button>
-            <button id="close-contact-btn" class="header-btn" title="Send contact info and close">Close + Contact</button>
-            <button id="close-session-btn" class="header-btn danger">Close</button>
+            <button id="visitor-info-btn" class="header-btn btn btn-sm" type="button" aria-expanded="false" title="Visitor info"><svg><use href="#i-info"/></svg><span>Info</span></button>
+            <button id="session-meta-btn" class="header-btn btn btn-sm" type="button" aria-expanded="false" title="Notes & tags"><svg><use href="#i-note"/></svg><span>Notes</span></button>
+            <button id="close-contact-btn" class="header-btn btn btn-sm" type="button" title="Send contact info and close">Close + contact</button>
+            <button id="close-session-btn" class="header-btn btn btn-sm btn-danger danger" type="button">Close</button>
           </div>
         </header>
-        <div id="visitor-info-panel" class="hidden">
+
+        <div id="visitor-info-panel" class="panel hidden">
           <div class="info-section">
-            <div class="info-row"><span>Device:</span> <span id="info-device"></span></div>
-            <div class="info-row"><span>Browser:</span> <span id="info-browser"></span></div>
-            <div class="info-row"><span>OS:</span> <span id="info-os"></span></div>
-            <div class="info-row"><span>Screen:</span> <span id="info-screen"></span></div>
-            <div class="info-row"><span>Language:</span> <span id="info-language"></span></div>
-            <div class="info-row"><span>IP:</span> <span id="info-ip"></span></div>
-          </div>
-          <div class="info-section">
-            <div class="info-row"><span>Referrer:</span> <span id="info-referrer"></span></div>
+            <div class="info-row"><span>Device</span> <span id="info-device"></span></div>
+            <div class="info-row"><span>Browser</span> <span id="info-browser"></span></div>
+            <div class="info-row"><span>OS</span> <span id="info-os"></span></div>
+            <div class="info-row"><span>Screen</span> <span id="info-screen"></span></div>
+            <div class="info-row"><span>Language</span> <span id="info-language"></span></div>
+            <div class="info-row"><span>IP</span> <span id="info-ip"></span></div>
+            <div class="info-row"><span>Referrer</span> <span id="info-referrer"></span></div>
           </div>
           <div class="info-section">
             <div class="info-header">
-              <span>Page Journey</span>
-              <span id="info-page-count" class="badge">0</span>
+              <span class="eyebrow">Page journey</span>
+              <span id="info-page-count" class="badge pill">0</span>
             </div>
             <div id="info-page-journey"></div>
           </div>
@@ -112,50 +145,50 @@
 
         <div id="session-feedback" class="hidden"></div>
 
-        <div id="session-meta-panel" class="hidden">
+        <div id="session-meta-panel" class="panel hidden">
           <div class="meta-section">
-            <label>Notes</label>
-            <textarea id="session-notes" placeholder="Add notes about this session..."></textarea>
+            <label class="eyebrow" for="session-notes">Notes</label>
+            <textarea id="session-notes" class="field" rows="3" placeholder="Add notes about this session…"></textarea>
           </div>
           <div class="meta-section">
-            <label>Tags</label>
+            <label class="eyebrow" for="tag-input">Tags</label>
             <div id="session-tags"></div>
             <div class="tag-input-row">
-              <input type="text" id="tag-input" placeholder="Add tag..." maxlength="20">
-              <button id="add-tag-btn">+</button>
+              <input type="text" id="tag-input" class="field" placeholder="Add tag…" maxlength="20">
+              <button id="add-tag-btn" class="btn btn-icon" type="button" aria-label="Add tag">+</button>
             </div>
           </div>
         </div>
 
-        <div id="messages"></div>
-        <div id="typing-indicator" class="hidden">Visitor is typing...</div>
+        <div id="messages" aria-live="polite"></div>
+        <div id="typing-indicator" class="hidden"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Visitor is typing</div>
 
         <div id="suggested-replies" class="hidden">
           <div class="suggested-header">
-            <span>AI Suggestions</span>
-            <button id="refresh-suggestions-btn" title="Get new suggestions">↻</button>
+            <span class="eyebrow"><svg aria-hidden="true"><use href="#i-sparkle"/></svg>AI suggestions</span>
+            <button id="refresh-suggestions-btn" class="btn btn-sm btn-icon" type="button" aria-label="Get new suggestions"><svg><use href="#i-refresh"/></svg></button>
           </div>
           <div id="suggested-list"></div>
         </div>
 
-        <div id="quick-responses">
-          <button class="quick-btn" data-msg="Hi! How can I help you today?">Greeting</button>
-          <button class="quick-btn" data-msg="Thanks for reaching out! Let me look into that for you.">Thanks</button>
-          <button class="quick-btn" data-msg="Could you provide more details about what you're looking for?">More Info</button>
-          <button class="quick-btn" data-msg="Check out the Projects section to see examples of my work.">Projects</button>
-          <button class="quick-btn" data-msg="Feel free to use the contact form for detailed inquiries!">Contact</button>
-          <button class="quick-btn" data-msg="I'll get back to you shortly with more information.">BRB</button>
+        <div id="quick-responses" aria-label="Quick replies">
+          <button class="quick-btn chip" type="button" data-msg="Hi! How can I help you today?">Greeting</button>
+          <button class="quick-btn chip" type="button" data-msg="Thanks for reaching out! Let me look into that for you.">Thanks</button>
+          <button class="quick-btn chip" type="button" data-msg="Could you provide more details about what you're looking for?">More info</button>
+          <button class="quick-btn chip" type="button" data-msg="Check out the Projects section to see examples of my work.">Projects</button>
+          <button class="quick-btn chip" type="button" data-msg="Feel free to use the contact form for detailed inquiries!">Contact</button>
+          <button class="quick-btn chip" type="button" data-msg="I'll get back to you shortly with more information.">BRB</button>
         </div>
 
-        <div id="input-area">
-          <input type="text" id="message-input" placeholder="Type your response...">
-          <button id="send-btn">Send</button>
-        </div>
+        <form id="input-area" autocomplete="off">
+          <input type="text" id="message-input" class="field" placeholder="Type your reply…" aria-label="Reply">
+          <button id="send-btn" class="btn btn-primary" type="button"><span>Send</span><svg class="nudge"><use href="#i-send"/></svg></button>
+        </form>
       </div>
     </main>
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="app.js"></script>
+  <script src="/admin/app.js"></script>
 </body>
 </html>

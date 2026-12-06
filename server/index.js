@@ -49,6 +49,10 @@ const io = new Server(server, {
 });
 
 // Serve static files
+// Chart.js for the analytics page, pinned via package.json instead of an unpinned CDN "latest"
+app.get('/admin/vendor/chart.umd.min.js', (req, res) => {
+  res.sendFile(path.join(__dirname, '..', 'node_modules', 'chart.js', 'dist', 'chart.umd.min.js'));
+});
 app.use('/admin/analytics', express.static(path.join(__dirname, '..', 'admin', 'analytics')));
 app.use('/admin', express.static(path.join(__dirname, '..', 'admin', 'dashboard')));
 app.use('/widget', express.static(path.join(__dirname, '..', 'widget')));
@@ -61,9 +65,10 @@ app.get('/legal/terms', (req, res) => {
   res.sendFile(path.join(__dirname, '..', 'legal', 'terms-of-use.html'));
 });
 
-// Root -> serve dashboard directly
+// Root -> the dashboard. (Serving index.html at / broke its relative asset links, and kept the
+// dashboard outside the /admin path that Cloudflare Access protects.)
 app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, '..', 'admin', 'dashboard', 'index.html'));
+  res.redirect(302, '/admin/');
 });
 
 // Health check

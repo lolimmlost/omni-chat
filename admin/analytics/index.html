@@ -2,197 +2,120 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0a16" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f7f7fb" media="(prefers-color-scheme: light)">
   <title>Omni-Chat Analytics</title>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="/admin/glass.css">
+  <script src="/admin/vendor/chart.umd.min.js"></script>
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
+    .page {
+      width: min(1240px, 100% - 64px);
+      margin-inline: auto;
+      padding: 32px 0 40px;
     }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: #1a1a2e;
-      color: #eee;
-      min-height: 100vh;
-      padding: 2rem;
+    @media (max-width: 760px) {
+      .page { width: calc(100% - 32px); padding-top: calc(env(safe-area-inset-top) + 16px); }
     }
-    .header {
+    .page-head {
       display: flex;
+      align-items: flex-end;
       justify-content: space-between;
-      align-items: center;
-      margin-bottom: 2rem;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
     }
-    h1 {
-      color: #00d9ff;
-    }
-    .back-link {
-      color: #888;
-      text-decoration: none;
-    }
-    .back-link:hover {
-      color: #fff;
-    }
-    .auth-screen {
-      max-width: 300px;
-      margin: 4rem auto;
-      text-align: center;
-    }
-    .auth-screen input {
-      width: 100%;
-      padding: 0.75rem;
-      margin: 1rem 0;
-      border: 1px solid #333;
-      border-radius: 6px;
-      background: #12121f;
-      color: #eee;
-    }
-    .auth-screen button {
-      width: 100%;
-      padding: 0.75rem;
-      border: none;
-      border-radius: 6px;
-      background: #00d9ff;
-      color: #1a1a2e;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .error {
-      color: #ff4757;
-      margin-top: 0.5rem;
-    }
-    .hidden { display: none !important; }
+    .page-head .back { margin-bottom: 12px; }
+    .page-head .actions { display: flex; align-items: center; gap: 12px; }
+    .updated { font-size: 13px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
 
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 1rem;
-      margin-bottom: 2rem;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
     }
-    .stat-card {
-      background: #12121f;
-      border-radius: 12px;
-      padding: 1.5rem;
-      text-align: center;
-      border: 1px solid #333;
-    }
+    .stat-card { padding: 18px 18px 16px; display: grid; gap: 4px; }
     .stat-value {
-      font-size: 2.5rem;
-      font-weight: bold;
-      color: #00d9ff;
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
     }
-    .stat-label {
-      color: #888;
-      margin-top: 0.5rem;
-      font-size: 0.9rem;
-    }
-    .stat-card.warning .stat-value {
-      color: #ffa502;
-    }
-    .stat-card.success .stat-value {
-      color: #2ed573;
-    }
+    .stat-label { font-size: 13px; color: var(--muted-foreground); font-weight: 500; }
+    .stat-card.warning .stat-value { color: var(--warning); }
+    .stat-card.success .stat-value { color: var(--success); }
 
-    .charts-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1.5rem;
-    }
-    @media (max-width: 900px) {
-      .charts-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-    .chart-card {
-      background: #12121f;
-      border-radius: 12px;
-      padding: 1.5rem;
-      border: 1px solid #333;
-    }
-    .chart-card h3 {
-      margin-bottom: 1rem;
-      color: #888;
-      font-size: 0.9rem;
-      text-transform: uppercase;
-    }
-    .chart-container {
-      position: relative;
-      height: 250px;
-    }
-
-    .refresh-btn {
-      padding: 0.5rem 1rem;
-      border: 1px solid #00d9ff;
-      border-radius: 6px;
-      background: transparent;
-      color: #00d9ff;
-      cursor: pointer;
-      margin-left: 1rem;
-    }
-    .refresh-btn:hover {
-      background: rgba(0, 217, 255, 0.1);
-    }
+    .charts-grid { display: grid; grid-template-columns: 3fr 2fr; gap: 12px; }
+    @media (max-width: 900px) { .charts-grid { grid-template-columns: 1fr; } }
+    .chart-card { padding: 18px 18px 16px; min-width: 0; }
+    .chart-card h2 { margin-bottom: 12px; }
+    .chart-container { position: relative; height: 260px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; font-size: 13px; }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+    .legend b { font-variant-numeric: tabular-nums; }
   </style>
 </head>
 <body>
+  <div class="glass-backdrop" aria-hidden="true"></div>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-chart" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
+  </svg>
+
   <div id="auth-screen" class="auth-screen">
-    <h2>Analytics</h2>
-    <p>Enter admin token</p>
-    <input type="password" id="token-input" placeholder="Admin token" autofocus>
-    <button id="auth-btn">Login</button>
-    <p id="auth-error" class="error"></p>
+    <form class="auth-card glass-surface rise" id="auth-form" autocomplete="off">
+      <div class="brand">
+        <span class="brand-mark"><svg><use href="#i-chart"/></svg></span>
+        <div>
+          <h1 class="page-title">Analytics</h1>
+          <p class="muted">Omni-Chat</p>
+        </div>
+      </div>
+      <label class="eyebrow" for="token-input">Admin token</label>
+      <input type="password" id="token-input" class="field" placeholder="Paste your admin token" autocomplete="current-password" autofocus>
+      <button id="auth-btn" class="btn btn-primary" type="button">Sign in <svg class="nudge"><use href="#i-send"/></svg></button>
+      <p id="auth-error" class="form-error" role="alert"></p>
+    </form>
   </div>
 
-  <div id="dashboard" class="hidden">
-    <div class="header">
+  <div id="dashboard" class="page hidden">
+    <div class="page-head">
       <div>
-        <h1>Chat Analytics</h1>
-        <a href="/admin/" class="back-link">Back to Dashboard</a>
+        <a href="/admin/" class="btn btn-sm back"><svg><use href="#i-back"/></svg>Dashboard</a>
+        <h1 class="page-title">Chat analytics</h1>
       </div>
-      <button id="refresh-btn" class="refresh-btn">Refresh Data</button>
+      <div class="actions">
+        <span class="updated" id="updated" aria-live="polite"></span>
+        <button id="refresh-btn" class="btn btn-sm" type="button"><svg><use href="#i-refresh"/></svg>Refresh</button>
+      </div>
     </div>
 
     <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-value" id="stat-today">0</div>
-        <div class="stat-label">Sessions Today</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value" id="stat-total">0</div>
-        <div class="stat-label">Total Sessions</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value" id="stat-messages">0</div>
-        <div class="stat-label">Total Messages</div>
-      </div>
-      <div class="stat-card warning">
-        <div class="stat-value" id="stat-waiting">0</div>
-        <div class="stat-label">Currently Waiting</div>
-      </div>
-      <div class="stat-card success">
-        <div class="stat-value" id="stat-rating">N/A</div>
-        <div class="stat-label">Avg Rating</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value" id="stat-response">0s</div>
-        <div class="stat-label">Avg Response Time</div>
-      </div>
+      <div class="stat-card glass-surface rise" style="--d:0ms"><div class="stat-value" id="stat-today">0</div><div class="stat-label">Sessions today</div></div>
+      <div class="stat-card glass-surface rise" style="--d:40ms"><div class="stat-value" id="stat-total">0</div><div class="stat-label">Total sessions</div></div>
+      <div class="stat-card glass-surface rise" style="--d:80ms"><div class="stat-value" id="stat-messages">0</div><div class="stat-label">Total messages</div></div>
+      <div class="stat-card glass-surface rise warning" style="--d:120ms"><div class="stat-value" id="stat-waiting">0</div><div class="stat-label">Waiting now</div></div>
+      <div class="stat-card glass-surface rise success" style="--d:160ms"><div class="stat-value" id="stat-rating">–</div><div class="stat-label">Average rating</div></div>
+      <div class="stat-card glass-surface rise" style="--d:200ms"><div class="stat-value" id="stat-response">0s</div><div class="stat-label">Average first response</div></div>
     </div>
 
     <div class="charts-grid">
-      <div class="chart-card">
-        <h3>Sessions (Last 7 Days)</h3>
-        <div class="chart-container">
-          <canvas id="sessions-chart"></canvas>
-        </div>
-      </div>
-      <div class="chart-card">
-        <h3>Current Status</h3>
-        <div class="chart-container">
-          <canvas id="status-chart"></canvas>
-        </div>
-      </div>
+      <section class="chart-card glass-surface rise" style="--d:120ms">
+        <h2 class="section-title">Sessions, last 7 days</h2>
+        <div class="chart-container"><canvas id="sessions-chart" role="img" aria-label="Sessions per day for the last 7 days"></canvas></div>
+      </section>
+      <section class="chart-card glass-surface rise" style="--d:180ms">
+        <h2 class="section-title">Right now</h2>
+        <div class="chart-container"><canvas id="status-chart" role="img" aria-label="Sessions by status"></canvas></div>
+        <div class="legend" id="status-legend"></div>
+      </section>
     </div>
   </div>
 
@@ -207,7 +130,9 @@
     const authBtn = document.getElementById('auth-btn');
     const authError = document.getElementById('auth-error');
     const refreshBtn = document.getElementById('refresh-btn');
+    const updatedEl = document.getElementById('updated');
 
+    document.getElementById('auth-form').addEventListener('submit', (e) => e.preventDefault());
     authBtn.addEventListener('click', authenticate);
     tokenInput.addEventListener('keypress', (e) => {
       if (e.key === 'Enter') authenticate();
@@ -235,6 +160,7 @@
         if (response.data) {
           updateStats(response.data);
           updateCharts(response.data);
+          updatedEl.textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         }
       });
     }
@@ -244,105 +170,98 @@
       document.getElementById('stat-total').textContent = data.totalSessions || 0;
       document.getElementById('stat-messages').textContent = data.totalMessages || 0;
       document.getElementById('stat-waiting').textContent = data.currentWaiting || 0;
-      document.getElementById('stat-rating').textContent = data.avgRating || 'N/A';
+      document.getElementById('stat-rating').textContent = Number.isFinite(Number(data.avgRating)) && data.avgRating !== null ? Number(data.avgRating).toFixed(1) + ' ★' : '–';
 
       const responseTime = data.avgResponseTimeMs || 0;
-      if (responseTime > 60000) {
-        document.getElementById('stat-response').textContent = Math.round(responseTime / 60000) + 'm';
-      } else {
-        document.getElementById('stat-response').textContent = Math.round(responseTime / 1000) + 's';
-      }
+      document.getElementById('stat-response').textContent = responseTime > 60000
+        ? Math.round(responseTime / 60000) + 'm'
+        : Math.round(responseTime / 1000) + 's';
+    }
+
+    // Colours come from the CSS tokens so the charts follow light/dark mode.
+    function token(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+    // Canvas can't parse every CSS colour syntax (oklch, color-mix), so resolve via a probe element.
+    function resolveColor(css) {
+      const probe = document.createElement('span');
+      probe.style.color = css;
+      document.body.appendChild(probe);
+      const rgb = getComputedStyle(probe).color;
+      probe.remove();
+      return rgb;
     }
 
     function initCharts() {
-      const chartColors = {
-        cyan: '#00d9ff',
-        purple: '#7c3aed',
-        green: '#2ed573',
-        orange: '#ffa502',
-        red: '#ff4757',
-        gray: '#666'
+      const c = {
+        primary: resolveColor(token('--primary')),
+        success: resolveColor(token('--success')),
+        warning: resolveColor(token('--warning')),
+        muted: resolveColor(token('--muted-foreground')),
+        grid: resolveColor('color-mix(in oklch, ' + token('--foreground') + ' 10%, transparent)'),
+        font: getComputedStyle(document.body).fontFamily,
       };
+      Chart.defaults.font.family = c.font;
+      Chart.defaults.color = c.muted;
 
-      // Sessions chart
-      const sessionsCtx = document.getElementById('sessions-chart').getContext('2d');
-      sessionsChart = new Chart(sessionsCtx, {
+      sessionsChart = new Chart(document.getElementById('sessions-chart'), {
         type: 'bar',
-        data: {
-          labels: [],
-          datasets: [{
-            label: 'Sessions',
-            data: [],
-            backgroundColor: chartColors.cyan,
-            borderRadius: 4
-          }]
-        },
+        data: { labels: [], datasets: [{ label: 'Sessions', data: [], backgroundColor: c.primary, borderRadius: 6, maxBarThickness: 36 }] },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false }
-          },
+          animation: matchMedia('(prefers-reduced-motion: reduce)').matches ? false : { duration: 450 },
+          plugins: { legend: { display: false } },
           scales: {
-            y: {
-              beginAtZero: true,
-              ticks: { color: '#888' },
-              grid: { color: '#333' }
-            },
-            x: {
-              ticks: { color: '#888' },
-              grid: { display: false }
-            }
+            y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: c.grid }, border: { display: false } },
+            x: { grid: { display: false }, border: { display: false } }
           }
         }
       });
 
-      // Status chart
-      const statusCtx = document.getElementById('status-chart').getContext('2d');
-      statusChart = new Chart(statusCtx, {
+      statusChart = new Chart(document.getElementById('status-chart'), {
         type: 'doughnut',
         data: {
           labels: ['Active', 'Waiting', 'Closed'],
-          datasets: [{
-            data: [0, 0, 0],
-            backgroundColor: [chartColors.green, chartColors.orange, chartColors.gray],
-            borderWidth: 0
-          }]
+          datasets: [{ data: [0, 0, 0], backgroundColor: [c.success, c.warning, c.grid], borderWidth: 0, spacing: 2 }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: {
-            legend: {
-              position: 'bottom',
-              labels: { color: '#888' }
-            }
-          }
+          cutout: '68%',
+          animation: matchMedia('(prefers-reduced-motion: reduce)').matches ? false : { duration: 450 },
+          plugins: { legend: { display: false } }
         }
       });
+      statusChart.$colors = [c.success, c.warning, c.muted];
     }
 
     function updateCharts(data) {
-      // Sessions chart
       const sessionsData = data.sessionsPerDay || [];
       sessionsChart.data.labels = sessionsData.map(d => d.date.slice(5)); // MM-DD
       sessionsChart.data.datasets[0].data = sessionsData.map(d => d.sessions);
       sessionsChart.update();
 
-      // Status chart
-      statusChart.data.datasets[0].data = [
-        data.currentActive || 0,
-        data.currentWaiting || 0,
-        data.recentlyClosed || 0
-      ];
+      const values = [data.currentActive || 0, data.currentWaiting || 0, data.recentlyClosed || 0];
+      statusChart.data.datasets[0].data = values;
       statusChart.update();
+
+      // Direct legend with counts (readable without hovering the chart)
+      const legend = document.getElementById('status-legend');
+      legend.replaceChildren(...statusChart.data.labels.map((label, i) => {
+        const item = document.createElement('span');
+        const swatch = document.createElement('i');
+        swatch.style.background = statusChart.$colors[i];
+        const count = document.createElement('b');
+        count.textContent = values[i];
+        item.append(swatch, label + ' ', count);
+        return item;
+      }));
     }
 
     // Auto-refresh every 30 seconds
     setInterval(() => {
-      if (!dashboard.classList.contains('hidden')) {
-        loadAnalytics();
-      }
+      if (!dashboard.classList.contains('hidden')) loadAnalytics();
     }, 30000);
   </script>
 </body>
