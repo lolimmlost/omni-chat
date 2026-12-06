@@ -5,6 +5,7 @@ const http = require('http');
 const { Server } = require('socket.io');
 const path = require('path');
 const { setupSocketHandlers } = require('./socket-handler');
+const { createAdminApi } = require('./admin-api');
 
 const { checkModelAvailability } = require('./ollama');
 const email = require('./email');
@@ -78,6 +79,9 @@ app.get('/health', (req, res) => {
 
 // Setup WebSocket handlers
 setupSocketHandlers(io);
+
+// HTTP admin API (token in X-Admin-Token), used by App Map's Omni-Chat widget
+app.use('/api/admin', createAdminApi(io));
 
 // Start server
 server.listen(PORT, async () => {
