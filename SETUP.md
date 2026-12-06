@@ -50,7 +50,7 @@ DATABASE_URL=postgresql://omni_user:your_password@localhost:5438/omni_chat
 
 # Ollama (if using local AI)
 OLLAMA_URL=http://localhost:11434
-OLLAMA_MODEL=llama3.2
+OLLAMA_MODEL=qwen3:4b-instruct
 
 # Feature flags
 USE_DATABASE=true
@@ -118,7 +118,7 @@ Expected output:
    ✅ Database connection successful!
 
 🤖 AI Provider Status:
-   ✅ OLLAMA: Ollama available with model llama3.2
+   ✅ OLLAMA: Ollama available with model qwen3:4b-instruct
    ❌ OPENAI: Not configured
    ❌ ANTHROPIC: Not configured
    ❌ OPENROUTER: Not configured
@@ -146,7 +146,7 @@ curl https://ollama.ai/install.sh | sh
 
 **Pull model:**
 ```bash
-ollama pull llama3.2
+ollama pull qwen3:4b-instruct
 ```
 
 **Verify:**
@@ -232,7 +232,7 @@ Expected output:
 Server running on http://localhost:3100
 Socket.io server started
 Checking Ollama availability...
-✓ Ollama is available with model: llama3.2
+✓ Ollama is available with model: qwen3:4b-instruct
 ```
 
 ## Step 10: Test with Widget
@@ -276,7 +276,7 @@ Add the chat widget to your website:
 
 **Solutions:**
 1. Check Ollama is running: `curl http://localhost:11434/api/tags`
-2. Pull the model: `ollama pull llama3.2`
+2. Pull the model: `ollama pull qwen3:4b-instruct`
 3. Verify `OLLAMA_URL` and `OLLAMA_MODEL` in `.env`
 
 ### Migration Failed

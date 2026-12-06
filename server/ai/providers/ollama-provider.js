@@ -1,7 +1,7 @@
 import { AIProvider, ProviderError, ErrorType } from '../types.js';
 
 export class OllamaProvider extends AIProvider {
-  constructor(url = 'http://localhost:11434', model = 'llama3.2') {
+  constructor(url = 'http://localhost:11434', model = 'qwen3:4b-instruct') {
     super();
     this.name = 'Ollama';
     this.type = 'ollama';

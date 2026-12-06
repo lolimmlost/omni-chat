@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 
 const OLLAMA_URL = process.env.OLLAMA_URL || 'http://localhost:11434';
-const MODEL = process.env.OLLAMA_MODEL || 'llama3.2';
+const MODEL = process.env.OLLAMA_MODEL || 'qwen3:4b-instruct';
 const DEFAULT_TIMEOUT = 30000; // 30s for streaming
 const QUICK_REPLY_TIMEOUT = 15000; // 15s for quick replies
 

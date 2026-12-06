@@ -81,7 +81,7 @@ Each provider is configured via environment variables:
 #### Ollama (Default)
 ```env
 OLLAMA_URL=http://localhost:11434
-OLLAMA_MODEL=llama3.2
+OLLAMA_MODEL=qwen3:4b-instruct
 ```
 
 #### OpenAI
@@ -150,7 +150,7 @@ features: {
 {
   "site1": {
     "aiProvider": "ollama",
-    "aiModel": "llama3.2"
+    "aiModel": "qwen3:4b-instruct"
   },
   "site2": {
     "aiProvider": "anthropic",
@@ -225,7 +225,7 @@ CONVERSATION_MEMORY=true
 
 # AI Providers (see above for details)
 OLLAMA_URL=http://localhost:11434
-OLLAMA_MODEL=llama3.2
+OLLAMA_MODEL=qwen3:4b-instruct
 OPENAI_API_KEY=
 OPENAI_MODEL=gpt-4o-mini
 ANTHROPIC_API_KEY=
