@@ -89,6 +89,7 @@
 
     socket.on('ai:complete', (data) => {
       finalizeStreamingMessage(data.message);
+      updateStatus('active'); // Clear "AI is typing..." (the server doesn't send a status for this)
     });
 
     socket.on('ai:error', (data) => {
@@ -971,7 +972,8 @@
       const readStatus = m.role === 'visitor'
         ? `<span class="read-status">${m.seen ? '✓✓' : '✓'}</span>`
         : '';
-      return `<div class="omni-msg ${m.role}">${escapeHtml(m.content)}${readStatus}</div>`;
+      const body = m.role === 'visitor' ? escapeHtml(m.content) : formatReply(m.content);
+      return `<div class="omni-msg ${m.role}">${body}${readStatus}</div>`;
     }).join('');
     container.scrollTop = container.scrollHeight;
   }
@@ -988,7 +990,7 @@
     }
 
     streamingContent += chunk;
-    streamingEl.textContent = streamingContent;
+    streamingEl.innerHTML = formatReply(streamingContent);
     container.scrollTop = container.scrollHeight;
   }
 
@@ -1087,6 +1089,15 @@
   }
 
   // Safe for text and attribute values
+  // Small models sometimes answer in Markdown. Show **bold** / *italic* instead of raw asterisks.
+  // Escapes first, so only these two tags can ever reach innerHTML.
+  function formatReply(text) {
+    return escapeHtml(text)
+      .replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/(^|[\s(])\*([^*\s][^*\n]*?)\*(?=[\s.,!?;:)]|$)/g, '$1<em>$2</em>')
+      .replace(/^#{1,6}\s+/gm, '');
+  }
+
   function escapeHtml(text) {
     return String(text ?? '')
       .replace(/&/g, '&amp;')
