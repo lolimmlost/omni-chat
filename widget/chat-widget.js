@@ -747,6 +747,35 @@
         border-color: #27272a;
       }
       .omni-action-btn.ai:hover { background: #27272a; color: #e4e4e7; }
+      #omni-chat-legal {
+        text-align: center;
+        padding: 6px 12px;
+        background: #18181b;
+        border-top: 1px solid #27272a;
+        flex-shrink: 0;
+      }
+      #omni-chat-legal a {
+        color: #52525b;
+        font-size: 10px;
+        text-decoration: none;
+        transition: color 0.15s;
+      }
+      #omni-chat-legal a:hover {
+        color: #a1a1aa;
+        text-decoration: underline;
+      }
+      #omni-chat-legal span {
+        color: #3f3f46;
+        font-size: 10px;
+        margin: 0 4px;
+      }
+      #omni-chat-window[data-theme="light"] #omni-chat-legal {
+        background: #fff;
+        border-color: #e4e4e7;
+      }
+      #omni-chat-window[data-theme="light"] #omni-chat-legal a { color: #a1a1aa; }
+      #omni-chat-window[data-theme="light"] #omni-chat-legal a:hover { color: #52525b; }
+      #omni-chat-window[data-theme="light"] #omni-chat-legal span { color: #d4d4d8; }
     `;
     document.head.appendChild(styles);
 
@@ -791,6 +820,11 @@
             <button class="omni-action-btn human">Wait for Human</button>
             <button class="omni-action-btn ai">Ask AI</button>
           </div>
+        </div>
+        <div id="omni-chat-legal">
+          <a href="${serverUrl}/legal/privacy" target="_blank" rel="noopener">Privacy</a>
+          <span>&middot;</span>
+          <a href="${serverUrl}/legal/terms" target="_blank" rel="noopener">Terms</a>
         </div>
       </div>
     `;
