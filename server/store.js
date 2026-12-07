@@ -34,6 +34,8 @@ function createSession(siteId, visitorInfo = {}) {
     status: 'active', // active | waiting_human | waiting_ai | closed
     createdAt: Date.now(),
     adminSocketId: null,
+    visitorConnections: 0, // open visitor sockets (tabs) on this session
+    lastSeenAt: Date.now(),
     visitorInfo: {
       pageUrl: visitorInfo.pageUrl || '',
       pageTitle: visitorInfo.pageTitle || '',
@@ -53,6 +55,21 @@ function createSession(siteId, visitorInfo = {}) {
   };
   sessions.set(session.id, session);
   return session;
+}
+
+// Presence: a visitor can have several tabs open on one session.
+function visitorConnected(sessionId) {
+  const session = sessions.get(sessionId);
+  if (!session) return;
+  session.visitorConnections = (session.visitorConnections || 0) + 1;
+  session.lastSeenAt = Date.now();
+}
+
+function visitorDisconnected(sessionId) {
+  const session = sessions.get(sessionId);
+  if (!session) return;
+  session.visitorConnections = Math.max(0, (session.visitorConnections || 0) - 1);
+  session.lastSeenAt = Date.now();
 }
 
 function getSession(sessionId) {
@@ -122,6 +139,8 @@ function listSessions(includesClosed = false) {
       createdAt: session.createdAt,
       feedback: session.feedback || null,
       visitorInfo: session.visitorInfo || null,
+      visitorOnline: (session.visitorConnections || 0) > 0,
+      lastSeenAt: session.lastSeenAt || session.createdAt,
       notes: session.notes || '',
       tags: session.tags || []
     });
@@ -220,6 +239,8 @@ setInterval(cleanupSessions, 5 * 60 * 1000);
 
 module.exports = {
   createSession,
+  visitorConnected,
+  visitorDisconnected,
   getSession,
   addMessage,
   markMessagesSeen,

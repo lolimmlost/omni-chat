@@ -107,9 +107,36 @@ function setupSocketHandlers(io) {
         language: typeof data?.language === 'string' ? data.language.slice(0, 20) : '',
         device: parseDevice(userAgent)
       };
+      // Returning visitor (reload, next page, later visit): reconnect them to their open chat,
+      // so replies sent while they were away still reach them. The id is a random 64-bit
+      // value the widget keeps in the visitor's own browser.
+      const requestedId = typeof data?.sessionId === 'string' && /^[a-f0-9]{16}$/.test(data.sessionId) ? data.sessionId : null;
+      const existing = requestedId ? store.getSession(requestedId) : null;
+      if (existing && existing.status !== 'closed' && existing.siteId === siteId) {
+        visitorSockets.set(socket.id, existing.id);
+        socket.join(`session:${existing.id}`);
+        store.visitorConnected(existing.id);
+        if (visitorInfo.pageUrl) {
+          const visit = store.addPageVisit(existing.id, { url: visitorInfo.pageUrl, title: visitorInfo.pageTitle });
+          if (visit) io.to('admins').emit('admin:visitor-page-change', { sessionId: existing.id, page: visit });
+        }
+        socket.emit('visitor:joined', {
+          sessionId: existing.id,
+          resumed: true,
+          status: existing.status,
+          messages: existing.messages.slice(-50).map((m) => ({
+            id: m.id, role: m.role, content: m.content, timestamp: m.timestamp, seen: !!m.seen
+          }))
+        });
+        io.to('admins').emit('admin:visitor-reconnected', { sessionId: existing.id });
+        console.log(`Visitor resumed: session ${existing.id} from site ${siteId}`);
+        return;
+      }
+
       const session = store.createSession(siteId, visitorInfo);
       visitorSockets.set(socket.id, session.id);
       socket.join(`session:${session.id}`);
+      store.visitorConnected(session.id);
       socket.emit('visitor:joined', { sessionId: session.id });
 
       // Track analytics
@@ -197,6 +224,12 @@ function setupSocketHandlers(io) {
 
       const session = store.getSession(sessionId);
       if (!session) return;
+
+      // Once a person has answered, the AI stays out of the conversation
+      if (session.messages.some((m) => m.role === 'admin')) {
+        socket.emit('status', { status: 'active' });
+        return;
+      }
 
       store.setStatus(sessionId, 'waiting_ai');
       socket.emit('status', { status: 'waiting_ai' });
@@ -569,6 +602,7 @@ function setupSocketHandlers(io) {
       const sessionId = visitorSockets.get(socket.id);
       if (sessionId) {
         visitorSockets.delete(socket.id);
+        store.visitorDisconnected(sessionId);
         io.to('admins').emit('admin:visitor-disconnected', { sessionId });
       }
 
