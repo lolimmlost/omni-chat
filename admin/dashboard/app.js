@@ -335,6 +335,12 @@ socket.on('admin:session-status', (data) => {
   }
 });
 
+socket.on('admin:visitor-reconnected', (data) => {
+  if (sessions[data.sessionId]) {
+    sessions[data.sessionId].visitorDisconnected = false;
+  }
+});
+
 socket.on('admin:visitor-disconnected', (data) => {
   if (sessions[data.sessionId]) {
     sessions[data.sessionId].visitorDisconnected = true;

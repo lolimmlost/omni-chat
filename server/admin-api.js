@@ -19,6 +19,8 @@ function summary(s) {
     createdAt: s.createdAt,
     lastActivity: last?.timestamp || s.createdAt,
     needsResponse: last?.role === 'visitor',
+    online: !!s.visitorOnline,
+    lastSeenAt: s.lastSeenAt || s.createdAt,
     lastMessage: last ? { role: last.role, content: last.content, timestamp: last.timestamp } : null,
     visitor: s.visitorInfo
       ? {
@@ -39,13 +41,16 @@ function createAdminApi(io) {
     next();
   });
 
-  // Open sessions, the ones waiting on a reply first, then most recent.
+  // Open chats with at least one message (every page view opens an empty session).
+  // Visitors still on the page come first; within that, the ones waiting on a reply.
+  // `waiting` counts only visitors who are still there to read the reply.
   router.get('/sessions', (req, res) => {
     const sessions = store
       .listSessions()
+      .filter((s) => s.messageCount > 0)
       .map(summary)
-      .sort((a, b) => (b.needsResponse - a.needsResponse) || (b.lastActivity - a.lastActivity));
-    res.json({ sessions, waiting: sessions.filter((s) => s.needsResponse).length });
+      .sort((a, b) => (b.online - a.online) || (b.needsResponse - a.needsResponse) || (b.lastActivity - a.lastActivity));
+    res.json({ sessions, waiting: sessions.filter((s) => s.needsResponse && s.online).length });
   });
 
   // One conversation (last 50 messages). Marks the visitor's messages as read.

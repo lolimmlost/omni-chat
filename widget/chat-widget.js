@@ -35,6 +35,18 @@
   const MAX_QUEUE_SIZE = 10;
   let adminStatus = 'offline';
   let chatMode = null; // null = undecided, 'ai' = auto-ask AI, 'human' = waiting for human
+  // Remember this visitor's chat across reloads and pages, so admin replies still reach them
+  const SESSION_KEY = 'omni-chat-session:' + siteId;
+  function storedSessionId() {
+    try { return localStorage.getItem(SESSION_KEY) || undefined; } catch (e) { return undefined; }
+  }
+  function rememberSession(id) {
+    try { id ? localStorage.setItem(SESSION_KEY, id) : localStorage.removeItem(SESSION_KEY); } catch (e) { /* private mode */ }
+  }
+  function hideModeButtons() {
+    const el = document.getElementById('omni-chat-actions');
+    if (el) el.classList.remove('show');
+  }
   const COMMON_EMOJIS = ['😊', '👍', '👋', '🙏', '❤️', '😂', '🎉', '✨', '🔥', '💯', '😢', '😡', '🤔', '👀', '📧', '📞'];
 
   function initWidget() {
@@ -44,6 +56,7 @@
       isConnected = true;
       socket.emit('visitor:join', {
         siteId,
+        sessionId: storedSessionId(),
         pageUrl: window.location.href,
         pageTitle: document.title,
         referrer: document.referrer,
@@ -62,6 +75,17 @@
 
     socket.on('visitor:joined', (data) => {
       sessionId = data.sessionId;
+      rememberSession(sessionId);
+      if (data.resumed && Array.isArray(data.messages)) {
+        // Server copy + anything typed while offline (still queued, sent just below)
+        messages = data.messages.concat(messageQueue.map(q => ({ role: 'visitor', content: q.content, timestamp: q.timestamp })));
+        if (messages.some(m => m.role === 'admin')) chatMode = 'human';
+        else if (messages.some(m => m.role === 'ai')) chatMode = 'ai';
+        if (chatMode) hideModeButtons();
+        if (messages.length) renderMessages();
+        updateStatus(data.status === 'waiting_human' ? 'waiting_human' : 'active');
+        if (!isOpen && messages.some(m => m.role !== 'visitor' && !m.seen)) showBubbleNotification();
+      }
       // Send queued messages
       flushMessageQueue();
     });
@@ -70,7 +94,8 @@
       // Only add non-visitor messages (visitor messages added locally in sendMessage)
       if (msg.role !== 'visitor') {
         // If admin replies, switch to human mode
-        if (msg.role === 'admin') chatMode = 'human';
+        // Once a person answers, the AI stays out of it
+        if (msg.role === 'admin') { chatMode = 'human'; hideModeButtons(); }
         messages.push(msg);
         renderMessages();
         if (!isOpen) {
@@ -102,6 +127,7 @@
     });
 
     socket.on('session:closed', () => {
+      rememberSession(null);
       appendSystemMessage('This conversation has been closed.');
       showFeedbackPrompt();
     });
