@@ -5,6 +5,7 @@ const http = require('http');
 const { Server } = require('socket.io');
 const path = require('path');
 const { setupSocketHandlers } = require('./socket-handler');
+const { instrumentSocketIo } = require('./sentry');
 const { createAdminApi } = require('./admin-api');
 
 const { checkModelAvailability } = require('./ollama');
@@ -77,7 +78,9 @@ app.get('/health', (req, res) => {
   res.json({ status: 'ok', timestamp: Date.now() });
 });
 
-// Setup WebSocket handlers
+// Setup WebSocket handlers. With Sentry on (SENTRY_DSN, see server/instrument.js), errors
+// thrown in a handler are reported first; it must run before setupSocketHandlers.
+instrumentSocketIo(io);
 setupSocketHandlers(io);
 
 // HTTP admin API (token in X-Admin-Token), used by App Map's Omni-Chat widget

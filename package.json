@@ -4,7 +4,8 @@
   "description": "Unified live chat server with AI fallback via Ollama",
   "main": "server/index.js",
   "scripts": {
-    "start": "node server/index.js",
+    "start": "node --import ./server/instrument.js server/index.js",
+    "test": "node --test test/*.test.js",
     "cli": "node admin/cli.js",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node server/db/migrate.js",
@@ -14,6 +15,7 @@
     "test:db": "node test-db-connection.js"
   },
   "dependencies": {
+    "@sentry/node": "^11.28.0",
     "chart.js": "^4.6.3",
     "dotenv": "^16.3.1",
     "drizzle-kit": "^0.31.8",

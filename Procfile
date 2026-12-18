@@ -1,1 +1,1 @@
-web: node server/index.js
+web: node --import ./server/instrument.js server/index.js
