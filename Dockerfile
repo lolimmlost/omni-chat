@@ -9,4 +9,5 @@ COPY . .
 RUN mkdir -p data
 ENV PORT=3100
 EXPOSE 3100
-CMD ["node", "server/index.js"]
+# instrument.js starts Sentry before the app loads (only when SENTRY_DSN is set; #33).
+CMD ["node", "--import", "./server/instrument.js", "server/index.js"]
