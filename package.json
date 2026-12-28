@@ -15,7 +15,7 @@
     "test:db": "node test-db-connection.js"
   },
   "dependencies": {
-    "@sentry/node": "^11.28.0",
+    "@sentry/node": "^11.29.0",
     "chart.js": "^4.6.3",
     "dotenv": "^16.3.1",
     "drizzle-kit": "^0.31.8",
